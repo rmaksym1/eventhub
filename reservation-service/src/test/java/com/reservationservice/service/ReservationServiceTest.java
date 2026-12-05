@@ -12,6 +12,7 @@ import com.reservationservice.entity.ReservationStatus;
 import com.reservationservice.mapper.ReservationMapper;
 import com.reservationservice.repository.ReservationRepository;
 import com.reservationservice.service.impl.ReservationServiceImpl;
+import com.reservationservice.service.impl.SeatLockService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,6 +49,9 @@ class ReservationServiceTest {
 
     @Mock
     private ReservationMapper reservationMapper;
+
+    @Mock
+    private SeatLockService seatLockService;
 
     @Mock
     private EventClient eventClient;
@@ -100,6 +104,7 @@ class ReservationServiceTest {
         assertThat(response.status()).isEqualTo(ReservationStatus.PENDING);
         assertThat(reservation.getUserId()).isEqualTo(regularUser.userId());
         verify(repository).save(reservation);
+        verify(seatLockService).tryLockSeat(any(), any(), any());
     }
 
     @Test
