@@ -10,6 +10,9 @@ import com.eventservice.repository.SectionRepository;
 import com.eventservice.repository.VenueRepository;
 import com.eventservice.service.SectionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,6 +26,7 @@ public class SectionServiceImpl implements SectionService {
     private final SectionMapper sectionMapper;
 
     @Override
+    @CacheEvict(value = "sections", allEntries = true)
     @Transactional
     public SectionResponse createSection(SectionRequest request) {
         Section section = sectionMapper.toEntity(request);
@@ -33,6 +37,7 @@ public class SectionServiceImpl implements SectionService {
     }
 
     @Override
+    @Cacheable(value = "sections", key = "#id")
     @Transactional(readOnly = true)
     public SectionResponse getSection(Long id) {
         return sectionMapper.toDto(findSection(id));
@@ -40,12 +45,17 @@ public class SectionServiceImpl implements SectionService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(
+            value = "sections",
+            key = "#pageable.pageNumber + '-' + #pageable.pageSize"
+    )
     public Page<SectionResponse> getAllSections(Pageable pageable) {
         return repository.findAll(pageable).map(sectionMapper::toDto);
     }
 
     @Override
     @Transactional
+    @CachePut(value = "sections", key = "#id")
     public SectionResponse updateSection(SectionRequest request, Long id) {
         Section savedSection = findSection(id);
 
@@ -56,6 +66,7 @@ public class SectionServiceImpl implements SectionService {
     }
 
     @Override
+    @CacheEvict(value = "sections", key = "#id")
     @Transactional
     public void deleteSection(Long id) {
         repository.delete(findSection(id));
