@@ -4,11 +4,13 @@ import com.eventservice.entity.QSeat;
 import com.eventservice.entity.Seat;
 import com.eventservice.entity.Section;
 import com.testcommon.test.AbstractIntegrationTest;
+import com.testcommon.test.config.RepositoryTestCacheConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,6 +24,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+@Import(RepositoryTestCacheConfig.class)
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Sql(scripts = "/sql/seat/seats-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)

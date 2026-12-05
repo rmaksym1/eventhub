@@ -11,15 +11,7 @@ import java.time.LocalDateTime;
 @Entity
 @Getter
 @Setter
-@Table(
-        name = "reservations",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        name = "uk_reservation_event_seat",
-                        columnNames = {"event_id", "seat_id"}
-                )
-        }
-)
+@Table(name = "reservations")
 public class Reservation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

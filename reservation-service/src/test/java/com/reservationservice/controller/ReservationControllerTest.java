@@ -3,6 +3,7 @@ package com.reservationservice.controller;
 
 import com.reservationservice.client.EventClient;
 import com.testcommon.test.AbstractControllerTest;
+import com.testcommon.test.AbstractRedisControllerTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -23,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         scripts = "/sql/cleanup.sql",
         executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD
 )
-class ReservationControllerTest extends AbstractControllerTest {
+class ReservationControllerTest extends AbstractRedisControllerTest {
 
     @MockitoBean
     private EventClient eventClient;
