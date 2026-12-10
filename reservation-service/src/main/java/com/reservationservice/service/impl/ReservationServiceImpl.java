@@ -17,6 +17,9 @@ import com.reservationservice.repository.ReservationRepository;
 import com.reservationservice.service.ReservationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -33,6 +36,7 @@ public class ReservationServiceImpl implements ReservationService {
     private final ReservationRepository repository;
     private final ReservationMapper reservationMapper;
     private final EventClient eventClient;
+    private final SeatLockService seatLockService;
 
     @Value("${reservation.expiration-time}")
     private long expirationTime;
@@ -46,6 +50,8 @@ public class ReservationServiceImpl implements ReservationService {
         Reservation reservation = reservationMapper.toEntity(request);
         AuthenticatedUser user = (AuthenticatedUser) authentication.getPrincipal();
 
+        seatLockService.tryLockSeat(request.eventId(), request.seatId(), user.userId());
+
         reservation.setUserId(user.userId());
         reservation.setStatus(ReservationStatus.PENDING);
         reservation.setExpiresAt(Instant.now().plusSeconds(expirationTime));
@@ -54,6 +60,7 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
+    @Cacheable(value = "reservations", key = "#id")
     @Transactional(readOnly = true)
     public ReservationResponse getReservation(Long id, Authentication authentication) {
         AuthenticatedUser authenticatedUser = (AuthenticatedUser) authentication.getPrincipal();
@@ -90,6 +97,7 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
+    @CachePut(value = "reservations", key = "#id")
     @Transactional
     public ReservationResponse updateReservationStatus(Long id, UpdateReservationStatusRequest request) {
         Reservation reservation = findReservation(id);
@@ -99,6 +107,7 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
+    @CacheEvict(value = "reservations", key = "#id")
     @Transactional
     public void deleteReservation(Long id) {
         findReservation(id);
@@ -113,6 +122,7 @@ public class ReservationServiceImpl implements ReservationService {
 
         for (Reservation reservation : reservations) {
             reservation.setStatus(ReservationStatus.EXPIRED);
+            seatLockService.releaseLockIfPresent(reservation.getEventId(), reservation.getSeatId(), reservation.getUserId());
         }
     }
 

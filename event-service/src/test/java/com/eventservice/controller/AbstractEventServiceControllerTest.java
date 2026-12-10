@@ -1,6 +1,6 @@
 package com.eventservice.controller;
 
-import com.testcommon.test.AbstractControllerTest;
+import com.testcommon.test.AbstractRedisControllerTest;
 import org.springframework.test.context.jdbc.Sql;
 
 @Sql(
@@ -11,5 +11,5 @@ import org.springframework.test.context.jdbc.Sql;
         scripts = "/sql/cleanup.sql",
         executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD
 )
-public abstract class AbstractEventServiceControllerTest extends AbstractControllerTest {
+public abstract class AbstractEventServiceControllerTest extends AbstractRedisControllerTest {
 }

@@ -3,11 +3,13 @@ package com.reservationservice.repository;
 import com.reservationservice.entity.Reservation;
 import com.reservationservice.entity.ReservationStatus;
 import com.testcommon.test.AbstractIntegrationTest;
+import com.testcommon.test.config.RepositoryTestCacheConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +21,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Import(RepositoryTestCacheConfig.class)
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Sql(scripts = "/sql/reservations-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)

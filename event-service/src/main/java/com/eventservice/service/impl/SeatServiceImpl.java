@@ -14,6 +14,9 @@ import com.eventservice.service.SeatService;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Predicate;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -27,6 +30,7 @@ public class SeatServiceImpl implements SeatService {
     private final SeatMapper seatMapper;
 
     @Override
+    @CacheEvict(value = "seats", allEntries = true)
     @Transactional
     public SeatResponse createSeat(SeatRequest request) {
         Seat seat = seatMapper.toEntity(request);
@@ -37,6 +41,7 @@ public class SeatServiceImpl implements SeatService {
     }
 
     @Override
+    @Cacheable(value = "seats", key = "#id")
     @Transactional(readOnly = true)
     public SeatResponse getSeat(Long id) {
         return seatMapper.toDto(findSeat(id));
@@ -44,6 +49,10 @@ public class SeatServiceImpl implements SeatService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(
+            value = "seats",
+            key = "#pageable.pageNumber + '-' + #pageable.pageSize"
+    )
     public Page<SeatResponse> getAllSeats(Pageable pageable) {
         return repository.findAll(pageable).map(seatMapper::toDto);
     }
@@ -78,6 +87,7 @@ public class SeatServiceImpl implements SeatService {
 
     @Override
     @Transactional
+    @CachePut(value = "seats", key = "#id")
     public SeatResponse updateSeat(SeatRequest request, Long id) {
         Seat savedSeat = findSeat(id);
 
@@ -89,6 +99,7 @@ public class SeatServiceImpl implements SeatService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "seats", key = "#id")
     public void deleteSeat(Long id) {
         repository.delete(findSeat(id));
     }

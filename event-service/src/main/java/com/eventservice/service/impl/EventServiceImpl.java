@@ -17,16 +17,16 @@ import com.eventservice.repository.VenueRepository;
 import com.eventservice.service.EventService;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Predicate;
-import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -36,6 +36,7 @@ public class EventServiceImpl implements EventService {
     private final EventMapper eventMapper;
 
     @Override
+    @CacheEvict(value = "events", allEntries = true)
     @Transactional
     public EventResponse createEvent(Authentication authentication, CreateEventRequest request) {
         if (repository.existsOverlapping(
@@ -56,6 +57,7 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
+    @Cacheable(value = "events", key = "#id")
     @Transactional(readOnly = true)
     public EventResponse getEvent(Long id) {
         Event event = repository.findById(id).orElseThrow(
@@ -67,6 +69,10 @@ public class EventServiceImpl implements EventService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(
+            value = "events",
+            key = "#pageable.pageNumber + '-' + #pageable.pageSize"
+    )
     public Page<EventResponse> getAllEvents(Pageable pageable) {
         return repository.findAll(pageable).map(eventMapper::toDto);
     }
@@ -125,9 +131,9 @@ public class EventServiceImpl implements EventService {
                 .map(eventMapper::toDto);
     }
 
-
     @Override
     @Transactional
+    @CachePut(value = "events", key = "#id")
     public EventResponse updateEvent(Authentication authentication, UpdateEventRequest request, Long id) {
         Event event = findEventAndCheckOrganizer(id, authentication);
 
@@ -143,6 +149,8 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
+    @Transactional
+    @CacheEvict(value = "events", key = "#id")
     public void deleteEvent(Authentication authentication, Long id) {
         findEventAndCheckOrganizer(id, authentication);
 
